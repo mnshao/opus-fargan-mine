@@ -9,7 +9,7 @@
 #include "fargan.h"
 
 
-#define PITCH_FRAME_SIZE 160
+#define PITCH_FRAME_SIZE 320
 #define PITCH_BUF_SIZE (PITCH_MAX_PERIOD+PITCH_FRAME_SIZE)
 
 #define PLC_MAX_FEC 100
