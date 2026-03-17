@@ -154,9 +154,9 @@ class MultiResolutionSTFTLoss(torch.nn.Module):
 
     def __init__(self,
                  device,
-                 fft_sizes=[2560, 1280, 640, 320, 160, 80],
-                 hop_sizes=[640, 320, 160, 80, 40, 20],
-                 win_lengths=[2560, 1280, 640, 320, 160, 80],
+                 fft_sizes=[1280, 640, 320, 160, 80, 40],
+                 hop_sizes=[320, 160, 80, 40, 20, 10],
+                 win_lengths=[1280, 640, 320, 160, 80, 40],
                  window="hann_window"):
 
         super(MultiResolutionSTFTLoss, self).__init__()

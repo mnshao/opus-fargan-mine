@@ -33,7 +33,7 @@
 #define NB_TOTAL_FEATURES 36
 
 /** Number of audio samples in a feature frame (not for encoding/decoding). */
-#define LPCNET_FRAME_SIZE (160)
+#define LPCNET_FRAME_SIZE (80)
 
 typedef struct LPCNetState LPCNetState;
 

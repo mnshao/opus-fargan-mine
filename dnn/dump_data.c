@@ -138,7 +138,7 @@ int main(int argc, char **argv) {
   }
   f1 = fopen(argv[2], "r");
   if (f1 == NULL) {
-    fprintf(stderr,"Error opening input .s16 16kHz speech input file: %s\n", argv[2]);
+    fprintf(stderr,"Error opening input .s16 8kHz speech input file: %s\n", argv[2]);
     exit(1);
   }
   ffeat = fopen(argv[3], "wb");

@@ -51,7 +51,7 @@ def interp_lpc(lpc, factor):
     #print(interp_lsp)
     return rc2lpc(torch.tanh(interp_lsp))
 
-def analysis_filter(x, lpc, nb_subframes=4, subframe_size=40, gamma=.9):
+def analysis_filter(x, lpc, nb_subframes=4, subframe_size=20, gamma=.9):
     device = x.device
     batch_size = lpc.size(0)
 
@@ -160,7 +160,7 @@ class FARGANCond(nn.Module):
         self.feature_dim = feature_dim
         self.cond_size = cond_size
 
-        self.pembed = nn.Embedding(224, pembed_dims)
+        self.pembed = nn.Embedding(112, pembed_dims)
         self.fdense1 = nn.Linear(self.feature_dim + pembed_dims, 64, bias=False)
         self.fconv1 = nn.Conv1d(64, 128, kernel_size=3, padding='valid', bias=False)
         self.fdense2 = nn.Linear(128, 80*4, bias=False)
@@ -172,7 +172,7 @@ class FARGANCond(nn.Module):
     def forward(self, features, period):
         features = features[:,2:,:]
         period = period[:,2:]
-        p = self.pembed(period-32)
+        p = self.pembed(period-16)
         features = torch.cat((features, p), -1)
         tmp = torch.tanh(self.fdense1(features))
         tmp = tmp.permute(0, 2, 1)
@@ -183,7 +183,7 @@ class FARGANCond(nn.Module):
         return tmp
 
 class FARGANSub(nn.Module):
-    def __init__(self, subframe_size=40, nb_subframes=4, cond_size=256):
+    def __init__(self, subframe_size=20, nb_subframes=4, cond_size=256):
         super(FARGANSub, self).__init__()
 
         self.subframe_size = subframe_size
@@ -271,7 +271,7 @@ class FARGANSub(nn.Module):
         return sig_out, exc_mem, prev_pred, (gru1_state, gru2_state, gru3_state, fwc0_state)
 
 class FARGAN(nn.Module):
-    def __init__(self, subframe_size=40, nb_subframes=4, feature_dim=20, cond_size=256, passthrough_size=0, has_gain=False, gamma=None):
+    def __init__(self, subframe_size=20, nb_subframes=4, feature_dim=20, cond_size=256, passthrough_size=0, has_gain=False, gamma=None):
         super(FARGAN, self).__init__()
 
         self.subframe_size = subframe_size
