@@ -6,8 +6,8 @@ typedef struct PitchDNN PitchDNN;
 
 #include "pitchdnn_data.h"
 
-#define PITCH_MIN_PERIOD 32
-#define PITCH_MAX_PERIOD 256
+#define PITCH_MIN_PERIOD 16
+#define PITCH_MAX_PERIOD 128
 
 #define NB_XCORR_FEATURES (PITCH_MAX_PERIOD-PITCH_MIN_PERIOD)
 
