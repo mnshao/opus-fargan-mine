@@ -104,7 +104,8 @@ disc = osce_models.model_dict[disc_name](
     architecture='free',
     design='f_down',
     fft_sizes_16k=[2**n for n in range(6, 12)],
-    freq_roi=[0, 7400],
+    fs=8000,
+    freq_roi=[0, 3700],
     max_channels=256,
     noise_gain=0.0
 )
@@ -172,7 +173,7 @@ if __name__ == '__main__':
                 #lpc = fargan.interp_lpc(lpc, 4)
                 periods = periods.to(device)
                 if True:
-                    target = target[:, :sequence_length*160]
+                    target = target[:, :sequence_length*80]
                     #lpc = lpc[:,:sequence_length*4,:]
                     features = features[:,:sequence_length+4,:]
                     periods = periods[:,:sequence_length+4]
@@ -186,8 +187,8 @@ if __name__ == '__main__':
 
                 #nb_pre = random.randrange(1, 6)
                 nb_pre = 2
-                pre = target[:, :nb_pre*160]
-                output, _ = model(features, periods, target.size(1)//160 - nb_pre, pre=pre, states=None)
+                pre = target[:, :nb_pre*80]
+                output, _ = model(features, periods, target.size(1)//80 - nb_pre, pre=pre, states=None)
                 output = torch.cat([pre, output], -1)
 
 
@@ -220,7 +221,7 @@ if __name__ == '__main__':
                     with torch.no_grad():
                         scores_real = disc(target.unsqueeze(1))
 
-                cont_loss = fargan.sig_loss(target[:, nb_pre*160:nb_pre*160+80], output[:, nb_pre*160:nb_pre*160+80])
+                cont_loss = fargan.sig_loss(target[:, nb_pre*80:nb_pre*80+40], output[:, nb_pre*80:nb_pre*80+40])
                 specc_loss = spect_loss(output, target.detach())
                 reg_loss = (.00*cont_loss + specc_loss)
 
@@ -262,6 +263,23 @@ if __name__ == '__main__':
                                    )
                 batch_count = batch_count + 1
 
+        epoch_cont = running_cont_loss / len(dataloader)
+        epoch_gen  = running_gen_loss / len(dataloader)
+        epoch_disc = running_disc_loss / len(dataloader)
+        epoch_fmap = running_fmap_loss / len(dataloader)
+        epoch_reg  = running_reg_loss / len(dataloader)
+        epoch_wc   = running_wc / len(dataloader)
+
+        print(
+            f"epoch {epoch}: "
+            f"cont_loss={epoch_cont:.6f}, "
+            f"gen_loss={epoch_gen:.6f}, "
+            f"disc_loss={epoch_disc:.6f}, "
+            f"fmap_loss={epoch_fmap:.6f}, "
+            f"reg_loss={epoch_reg:.6f}, "
+            f"wc={epoch_wc:.6f}"
+        )
+        
         # save checkpoint
         checkpoint_path = os.path.join(checkpoint_dir, f'fargan{args.suffix}_adv_{epoch}.pth')
         checkpoint['state_dict'] = model.state_dict()

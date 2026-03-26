@@ -7,7 +7,7 @@ from torch.nn.utils import weight_norm
 #from convert_lsp import lpc_to_lsp, lsp_to_lpc
 from rc import lpc2rc, rc2lpc
 
-Fs = 16000
+Fs = 8000
 
 fid_dict = {}
 def dump_signal(x, filename):

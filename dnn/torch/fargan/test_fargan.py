@@ -49,7 +49,7 @@ features = np.reshape(np.memmap(features_file, dtype='float32', mode='r'), (1, -
 lpc = features[:,4-1:-1,nb_used_features:]
 features = features[:, :, :nb_used_features]
 #periods = np.round(50*features[:,:,nb_used_features-2]+100).astype('int')
-periods = np.round(np.clip(256./2**(features[:,:,nb_used_features-2]+1.5), 32, 255)).astype('int')
+periods = np.round(np.clip(128./2**(features[:,:,nb_used_features-2]+1.5), 16, 127)).astype('int')
 
 
 nb_frames = features.shape[1]
@@ -82,13 +82,13 @@ def inverse_perceptual_weighting (pw_signal, filters, weighting_vector):
 
     signal = np.zeros_like(pw_signal)
     buffer = np.zeros(16)
-    num_frames = pw_signal.shape[0] //160
+    num_frames = pw_signal.shape[0] //80
     assert num_frames == filters.shape[0]
     for frame_idx in range(0, num_frames):
 
-        in_frame = pw_signal[frame_idx*160: (frame_idx+1)*160][:]
+        in_frame = pw_signal[frame_idx*80: (frame_idx+1)*80][:]
         out_sig_frame = lpc_synthesis_one_frame(in_frame, filters[frame_idx, :], buffer, weighting_vector)
-        signal[frame_idx*160: (frame_idx+1)*160] = out_sig_frame[:]
+        signal[frame_idx*80: (frame_idx+1)*80] = out_sig_frame[:]
         buffer[:] = out_sig_frame[-16:]
     return signal
 
@@ -98,12 +98,12 @@ def inverse_perceptual_weighting40 (pw_signal, filters):
 
     signal = np.zeros_like(pw_signal)
     buffer = np.zeros(16)
-    num_frames = pw_signal.shape[0] //40
+    num_frames = pw_signal.shape[0] //20
     assert num_frames == filters.shape[0]
     for frame_idx in range(0, num_frames):
-        in_frame = pw_signal[frame_idx*40: (frame_idx+1)*40][:]
+        in_frame = pw_signal[frame_idx*20: (frame_idx+1)*20][:]
         out_sig_frame = lpc_synthesis_one_frame(in_frame, filters[frame_idx, :], buffer)
-        signal[frame_idx*40: (frame_idx+1)*40] = out_sig_frame[:]
+        signal[frame_idx*20: (frame_idx+1)*20] = out_sig_frame[:]
         buffer[:] = out_sig_frame[-16:]
     return signal
 
@@ -120,7 +120,7 @@ if __name__ == '__main__':
 
     sig, _ = model(features, periods, nb_frames - 4)
     #weighting_vector = np.array([gamma**i for i in range(16,0,-1)])
-    sig = sig.detach().numpy().flatten()
+    sig = sig.detach().cpu().numpy().flatten()
     sig = lfilter(np.array([1.]), np.array([1., -.85]), sig)
     #sig = inverse_perceptual_weighting40(sig, lpc[0,:,:])
 

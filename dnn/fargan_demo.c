@@ -172,7 +172,7 @@ int main(int argc, char **argv) {
         FARGANState fargan;
         size_t ret, i;
         float in_features[5*NB_TOTAL_FEATURES];
-        float zeros[320] = {0};
+        float zeros[160] = {0};
         fargan_init(&fargan);
 #ifdef USE_WEIGHTS_FILE
         fargan_load_model(&fargan, data, len);

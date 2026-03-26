@@ -121,7 +121,7 @@ if __name__ == '__main__':
                 #lpc = fargan.interp_lpc(lpc, 4)
                 periods = periods.to(device)
                 if (np.random.rand() > 0.1):
-                    target = target[:, :sequence_length*160]
+                    target = target[:, :sequence_length*80]
                     #lpc = lpc[:,:sequence_length*4,:]
                     features = features[:,:sequence_length+4,:]
                     periods = periods[:,:sequence_length+4]
@@ -136,11 +136,11 @@ if __name__ == '__main__':
 
                 #nb_pre = random.randrange(1, 6)
                 nb_pre = 2
-                pre = target[:, :nb_pre*160]
-                sig, states = model(features, periods, target.size(1)//160 - nb_pre, pre=pre, states=None)
+                pre = target[:, :nb_pre*80]
+                sig, states = model(features, periods, target.size(1)//80 - nb_pre, pre=pre, states=None)
                 sig = torch.cat([pre, sig], -1)
 
-                cont_loss = fargan.sig_loss(target[:, nb_pre*160:nb_pre*160+160], sig[:, nb_pre*160:nb_pre*160+160])
+                cont_loss = fargan.sig_loss(target[:, nb_pre*80:nb_pre*80+80], sig[:, nb_pre*80:nb_pre*80+80])
                 specc_loss = spect_loss(sig, target.detach())
                 loss = .03*cont_loss + specc_loss
 
